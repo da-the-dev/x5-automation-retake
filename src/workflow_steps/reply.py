@@ -21,13 +21,13 @@ async def reply(query_clean: str, qa: list[tuple[str, str]], clear_history: list
         "Не задавай уточняющих вопросов."
         "Если примеры вопросов и ответов не содержат релевантной для запроса информации, не придумывай ответ, а дай знать пользователю."
     )
+    # Format QA pairs as documents
+    documents = []
+    for idx, (q, a) in enumerate(qa):
+        documents.append({"doc_id": idx, "question": q, "answer": a})
 
     if settings.llm.MODEL == "Vikhrmodels/Vikhr-Nemo-12B-Instruct-R-21-09-24":
-        # Format QA pairs as documents
-        documents = []
-        for idx, (q, a) in enumerate(qa):
-            documents.append({"doc_id": idx, "question": q, "answer": a})
-
+     
         # Base messages with system prompt
         messages = [{"role": "system", "content": system_prompt}]
         
@@ -71,6 +71,9 @@ async def reply(query_clean: str, qa: list[tuple[str, str]], clear_history: list
     print("\n--- Messages ---")
     for i, msg in enumerate(messages):
         print(f"{i}: {msg['role']} - {msg['content']}")
+
+
+    llm = openai.AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
     # Make async API call
     response = await llm.chat.completions.create(

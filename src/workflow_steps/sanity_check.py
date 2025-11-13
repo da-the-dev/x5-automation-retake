@@ -16,6 +16,7 @@ async def process_batch(
         "Релевантым считай тот документ, в котором тема хотя бы смежно связана с запросом. "
         "Верни ровно один массив из строк '0' или '1', где '1' означает, что документ релевантен запросу, "
         "а '0' - что нерелевантен. Массив должен иметь ровно столько элементов, сколько документов в запросе."
+        "Отвечай в формате JSON, ничего лишнего"
     )
 
     # If Vikhr model with documents role
@@ -79,7 +80,7 @@ f"""
 Документы:\n{documents_text}\n\n
 Прошлые сообщения пользователя: '{"', '".join([msg['content'] for msg in last_2_user_messages])}'.
 Запрос пользователя: '{query_clean}'. 
-Оцени релевантность каждого документа к этому запросу с учетом контекста и верни массив из {len(documents)} элементов, где каждый элемент - '0' или '1'.
+Оцени релевантность каждого документа к этому запросу с учетом контекста и верни массив из {len(batch)} элементов, где каждый элемент - '0' или '1'.
 """
                 ),
             },
@@ -89,18 +90,14 @@ f"""
     for i, msg in enumerate(messages):
         print(f"{i}: {msg['role']} - {msg['content']}")
 
+    llm = openai.AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
     # Call the API with guided_json in extra_body
     response = await llm.chat.completions.create(
         model=settings.llm.MODEL,
         messages=messages,
         temperature=0.0,
-        extra_body={
-            "guided_json": {
-                "type": "array",
-                "items": {"type": "number", "enum": [0, 1]},
-            }
-        },
+        response_format={"type": "json_object"},
     )
 
     # Extract response and parse scores

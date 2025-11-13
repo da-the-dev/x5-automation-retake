@@ -1,4 +1,5 @@
 from llama_index.core.workflow import Context
+import ollama
 from src.workflow_events import PreprocessEvent, RetrieveEvent
 from src.settings import settings
 
@@ -9,6 +10,10 @@ async def encode_query(query_clean: str) -> list[float]:
     embedder_endpoint = f"{settings.embeddings.BASE_API}/embeddings"
     headers = {"Content-Type": "application/json"}
     data = {"model": settings.embeddings.MODEL, "input": [query_clean]}
+    
+    response = await ollama.AsyncClient().embed(settings.embeddings.MODEL, query_clean)
+    
+    return response.get('embeddings')[0]
 
     async with aiohttp.ClientSession() as session:
         async with session.post(
@@ -16,7 +21,7 @@ async def encode_query(query_clean: str) -> list[float]:
         ) as response:
             raw = await response.json()
             if response.status == 200:
-                return raw.get("data", [])[0].get("embedding", [])
+                return response.get('embeddings')
             raise Exception(f"Embeddings API error: {response.status} - {raw}")
 
 def retrieve_points(query_embedding: list[float]):
