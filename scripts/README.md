@@ -1,6 +1,5 @@
-# Описания к файлам и директориям
+# File and Directory Descriptions
 ```
-├── qa_bench.ipynb      # Сбор офлайн LLM метрик 
-└── process_dataset.py  # Очистка исходного датасета
+├── qa_bench.ipynb      # Collecting offline LLM metrics 
+└── process_dataset.py  # Cleaning the source dataset
 ```
-

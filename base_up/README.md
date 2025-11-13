@@ -1,8 +1,6 @@
-# Описания к файлам и директориям
+# File and Directory Descriptions
 ```
-├── fill_in_DB.py       # Скрипт для сида базы знаний
-├── embeddings.pt       # Промежуточные эмбеддинги
-└── qa_df_pairs_db.csv  # Исходные знания в виде пар Q&A от скриптого бота X5
+├── fill_in_DB.py       # Script for seeding the knowledge base
+├── embeddings.pt       # Intermediate embeddings
+└── qa_df_pairs_db.csv  # Source knowledge in the form of Q&A pairs from X5's scripted bot
 ```
-
-
